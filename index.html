@@ -566,3 +566,160 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pastel Plush Shop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(to right, #ffe6f0, #f3e8ff, #e0f2fe);
+    }
+    .card {
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans">
+  <!-- Header -->
+  <header class="bg-pink-300 text-white p-4 flex justify-between items-center shadow-md">
+    <h1 class="text-2xl font-bold">🧸 Pastel Plush Shop</h1>
+    <nav class="space-x-4">
+      <button onclick="toggleCart()" class="bg-purple-400 px-3 py-1 rounded-xl shadow">ตะกร้า 🛒 (<span id="cart-count">0</span>)</button>
+      <button onclick="toggleLogin()" class="bg-pink-400 px-3 py-1 rounded-xl shadow" id="login-btn">สมัคร / เข้าสู่ระบบ</button>
+    </nav>
+  </header>
+
+  <!-- Products -->
+  <main class="flex-1 p-6">
+    <h2 class="text-xl font-bold text-purple-700 mb-4">สินค้าใหม่ล่าสุด</h2>
+    <div id="product-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+  </main>
+
+  <!-- Cart Modal -->
+  <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden justify-center items-center">
+    <div class="bg-white rounded-2xl shadow-lg p-6 w-96 max-h-[80vh] overflow-y-auto">
+      <h2 class="text-xl font-bold mb-4">ตะกร้าสินค้า</h2>
+      <ul id="cart-items" class="space-y-2"></ul>
+      <p class="mt-4">โค้ดส่วนลด: <input id="coupon" class="border rounded p-1 w-full" placeholder="ใส่โค้ด เช่น PINK10"/></p>
+      <p class="mt-2 font-bold">ยอดรวม: <span id="cart-total">0</span> บาท</p>
+      <button onclick="checkout()" class="bg-green-400 text-white px-4 py-2 rounded-xl mt-3">ชำระเงิน</button>
+      <button onclick="toggleCart()" class="ml-2 bg-red-400 text-white px-4 py-2 rounded-xl">ปิด</button>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden justify-center items-center">
+    <div class="bg-white rounded-2xl shadow-lg p-6 w-80">
+      <h2 class="text-xl font-bold mb-4">เข้าสู่ระบบ / สมัครสมาชิก</h2>
+      <input id="username" class="border rounded p-2 w-full mb-3" placeholder="ชื่อผู้ใช้"/>
+      <input id="password" type="password" class="border rounded p-2 w-full mb-3" placeholder="รหัสผ่าน"/>
+      <button onclick="login()" class="bg-pink-400 text-white px-4 py-2 rounded-xl w-full">เข้าสู่ระบบ</button>
+      <button onclick="toggleLogin()" class="mt-2 bg-gray-400 text-white px-4 py-2 rounded-xl w-full">ปิด</button>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      {name: "Care Bear ชมพู", price: 350, img: "https://cdn.pixabay.com/photo/2017/08/06/00/47/teddy-bear-2588605_1280.jpg"},
+      {name: "Care Bear ฟ้า", price: 350, img: "https://cdn.pixabay.com/photo/2014/11/02/13/59/teddy-bear-513010_1280.jpg"},
+      {name: "Care Bear ม่วง", price: 350, img: "https://cdn.pixabay.com/photo/2018/02/25/22/25/teddy-bear-3185721_1280.jpg"},
+      {name: "Monchhichi ตุ๊กตา", price: 420, img: "https://cdn.pixabay.com/photo/2016/12/13/18/07/doll-1905892_1280.jpg"},
+      {name: "Hello Kitty", price: 500, img: "https://cdn.pixabay.com/photo/2017/08/06/00/47/teddy-bear-2588605_1280.jpg"},
+      {name: "Cinnamoroll", price: 480, img: "https://cdn.pixabay.com/photo/2017/01/06/19/15/dog-1956149_1280.jpg"},
+      {name: "Gudetama", price: 390, img: "https://cdn.pixabay.com/photo/2016/12/13/18/07/doll-1905892_1280.jpg"},
+      {name: "My Melody", price: 460, img: "https://cdn.pixabay.com/photo/2017/03/25/18/41/bunny-2179183_1280.jpg"},
+      {name: "Stitch", price: 600, img: "https://cdn.pixabay.com/photo/2015/09/04/23/08/stuffed-animal-923650_1280.jpg"},
+      {name: "Mickey", price: 550, img: "https://cdn.pixabay.com/photo/2015/05/15/14/50/stuffed-animal-768735_1280.jpg"},
+      {name: "Minnie", price: 550, img: "https://cdn.pixabay.com/photo/2017/04/13/20/14/mouse-2221050_1280.jpg"},
+      {name: "Winnie the Pooh", price: 580, img: "https://cdn.pixabay.com/photo/2017/01/06/19/15/dog-1956149_1280.jpg"},
+      {name: "Eeyore", price: 540, img: "https://cdn.pixabay.com/photo/2014/11/02/13/59/teddy-bear-513010_1280.jpg"},
+      {name: "Piglet", price: 520, img: "https://cdn.pixabay.com/photo/2018/02/25/22/25/teddy-bear-3185721_1280.jpg"},
+      {name: "ตุ๊กตาหมีสีน้ำตาล", price: 300, img: "https://cdn.pixabay.com/photo/2014/11/02/13/59/teddy-bear-513010_1280.jpg"},
+      {name: "ตุ๊กตาหมีชมพู", price: 320, img: "https://cdn.pixabay.com/photo/2017/08/06/00/47/teddy-bear-2588605_1280.jpg"},
+      {name: "ตุ๊กตากระต่ายขาว", price: 350, img: "https://cdn.pixabay.com/photo/2017/03/25/18/41/bunny-2179183_1280.jpg"},
+      {name: "ตุ๊กตากระต่ายชมพู", price: 350, img: "https://cdn.pixabay.com/photo/2017/03/25/18/41/bunny-2179183_1280.jpg"},
+      {name: "ตุ๊กตาสุนัขน้อย", price: 340, img: "https://cdn.pixabay.com/photo/2017/01/06/19/15/dog-1956149_1280.jpg"},
+      {name: "ตุ๊กตาแฟนซีรุ้ง", price: 400, img: "https://cdn.pixabay.com/photo/2016/12/13/18/07/doll-1905892_1280.jpg"},
+    ];
+
+    const cart = [];
+
+    function renderProducts(){
+      const list = document.getElementById("product-list");
+      list.innerHTML = "";
+      products.forEach((p,i)=>{
+        const item = document.createElement("div");
+        item.className = "card bg-white rounded-2xl shadow p-3 flex flex-col items-center";
+        item.innerHTML = `
+          <img src="${p.img}" alt="${p.name}" class="w-full h-40 object-cover rounded-xl mb-2">
+          <h3 class="font-bold text-center text-pink-600">${p.name}</h3>
+          <p class="text-purple-600 mb-2">${p.price} บาท</p>
+          <button onclick="addToCart(${i})" class="bg-pink-400 text-white px-3 py-1 rounded-xl">เพิ่มลงตะกร้า</button>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function addToCart(i){
+      cart.push(products[i]);
+      document.getElementById("cart-count").innerText = cart.length;
+    }
+
+    function toggleCart(){
+      const modal = document.getElementById("cart-modal");
+      modal.classList.toggle("hidden");
+      if(!modal.classList.contains("hidden")) renderCart();
+    }
+
+    function renderCart(){
+      const list = document.getElementById("cart-items");
+      list.innerHTML = "";
+      let total = 0;
+      cart.forEach((c,idx)=>{
+        total += c.price;
+        const li = document.createElement("li");
+        li.className = "flex justify-between items-center";
+        li.innerHTML = `${c.name} - ${c.price} บาท <button onclick="removeFromCart(${idx})" class='text-red-500'>x</button>`;
+        list.appendChild(li);
+      });
+      document.getElementById("cart-total").innerText = total;
+    }
+
+    function removeFromCart(idx){
+      cart.splice(idx,1);
+      document.getElementById("cart-count").innerText = cart.length;
+      renderCart();
+    }
+
+    function checkout(){
+      let total = cart.reduce((s,i)=>s+i.price,0);
+      const code = document.getElementById("coupon").value;
+      if(code==="PINK10") total *= 0.9;
+      if(code==="FREESHIP") total -= 50;
+      if(total<0) total=0;
+      alert("ยอดชำระ: "+total+" บาท ขอบคุณที่สั่งซื้อค่ะ ✨");
+      cart.length=0;
+      document.getElementById("cart-count").innerText=0;
+      toggleCart();
+    }
+
+    function toggleLogin(){
+      document.getElementById("login-modal").classList.toggle("hidden");
+    }
+
+    function login(){
+      const user = document.getElementById("username").value;
+      alert("ยินดีต้อนรับคุณ "+user+" ✨");
+      toggleLogin();
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
